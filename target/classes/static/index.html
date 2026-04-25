@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MedVault</title>
+    <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<main class="app-shell">
+    <section class="hero-band">
+        <div class="hero-copy">
+            <p class="eyebrow">MedVault</p>
+            <h1>Guvenli Saglik Belgesi Kasasi</h1>
+            <p class="hero-text">
+                Hasta ve doktor kayitlarini yonetin, rapor ve receteleri sifreli olarak saklayin,
+                SHA-256 ozet ve RSA imza dogrulamasini tek ekrandan izleyin.
+            </p>
+        </div>
+        <div class="stats-grid" id="overviewCards">
+            <article class="stat-tile">
+                <span class="stat-label">Hastalar</span>
+                <strong id="patientCount">0</strong>
+            </article>
+            <article class="stat-tile">
+                <span class="stat-label">Doktorlar</span>
+                <strong id="doctorCount">0</strong>
+            </article>
+            <article class="stat-tile">
+                <span class="stat-label">Raporlar</span>
+                <strong id="reportCount">0</strong>
+            </article>
+            <article class="stat-tile">
+                <span class="stat-label">Receteler</span>
+                <strong id="prescriptionCount">0</strong>
+            </article>
+        </div>
+    </section>
+
+    <section class="workspace-grid">
+        <section class="panel">
+            <div class="panel-head">
+                <h2>Hasta Kaydi</h2>
+                <span class="pill">Regex</span>
+            </div>
+            <form id="patientForm" class="form-grid">
+                <input name="firstName" placeholder="Ad" required>
+                <input name="lastName" placeholder="Soyad" required>
+                <input name="nationalId" placeholder="T.C. Kimlik No" required>
+                <input name="email" type="email" placeholder="E-posta" required>
+                <input name="phoneNumber" placeholder="+905551112233" required>
+                <input name="iban" placeholder="TR..." required>
+                <input name="insurancePolicyNumber" placeholder="POL-12345678" required>
+                <input name="emergencyContactCard" placeholder="Kart No (Opsiyonel)">
+                <input name="password" type="password" placeholder="Parola" required>
+                <button type="submit">Hasta Ekle</button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <h2>Doktor Kaydi</h2>
+                <span class="pill">RSA</span>
+            </div>
+            <form id="doctorForm" class="form-grid">
+                <input name="firstName" placeholder="Ad" required>
+                <input name="lastName" placeholder="Soyad" required>
+                <input name="nationalId" placeholder="T.C. Kimlik No" required>
+                <input name="email" type="email" placeholder="E-posta" required>
+                <input name="phoneNumber" placeholder="+905551112233" required>
+                <input name="licenseNumber" placeholder="AA-123456" required>
+                <input name="specialty" placeholder="Brans" required>
+                <input name="password" type="password" placeholder="Parola" required>
+                <textarea name="publicKeyPem" placeholder="-----BEGIN PUBLIC KEY-----" required></textarea>
+                <button type="submit">Doktor Ekle</button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <h2>Rapor Olustur</h2>
+                <span class="pill">AES-256</span>
+            </div>
+            <form id="reportForm" class="form-grid">
+                <select name="patientId" id="reportPatientSelect" required></select>
+                <select name="doctorId" id="reportDoctorSelect" required></select>
+                <select name="documentType" required>
+                    <option value="HEALTH_REPORT">HEALTH_REPORT</option>
+                    <option value="PRESCRIPTION">PRESCRIPTION</option>
+                    <option value="TEST_RESULT">TEST_RESULT</option>
+                </select>
+                <input name="title" placeholder="Belge basligi" required>
+                <textarea name="content" placeholder="Rapor icerigi" required></textarea>
+                <textarea name="doctorPrivateKeyPem" placeholder="-----BEGIN PRIVATE KEY-----" required></textarea>
+                <button type="submit">Rapor Kaydet</button>
+            </form>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <h2>Recete Olustur</h2>
+                <span class="pill">Imza</span>
+            </div>
+            <form id="prescriptionForm" class="form-grid">
+                <select name="patientId" id="prescriptionPatientSelect" required></select>
+                <select name="doctorId" id="prescriptionDoctorSelect" required></select>
+                <input name="title" placeholder="Recete basligi" required>
+                <textarea name="medicationDetails" placeholder="Ilac ve kullanim detaylari" required></textarea>
+                <textarea name="doctorPrivateKeyPem" placeholder="-----BEGIN PRIVATE KEY-----" required></textarea>
+                <button type="submit">Recete Kaydet</button>
+            </form>
+        </section>
+    </section>
+
+    <section class="board-grid">
+        <section class="panel">
+            <div class="panel-head">
+                <h2>Kayitli Hastalar</h2>
+                <button type="button" class="ghost-button" id="refreshPatients">Yenile</button>
+            </div>
+            <div id="patientList" class="list-stack"></div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <h2>Kayitli Doktorlar</h2>
+                <button type="button" class="ghost-button" id="refreshDoctors">Yenile</button>
+            </div>
+            <div id="doctorList" class="list-stack"></div>
+        </section>
+    </section>
+
+    <section class="board-grid">
+        <section class="panel">
+            <div class="panel-head">
+                <h2>Sifreli Raporlar</h2>
+                <button type="button" class="ghost-button" id="refreshReports">Yenile</button>
+            </div>
+            <div id="reportList" class="list-stack"></div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <h2>Receteler</h2>
+                <button type="button" class="ghost-button" id="refreshPrescriptions">Yenile</button>
+            </div>
+            <div id="prescriptionList" class="list-stack"></div>
+        </section>
+    </section>
+
+    <section class="panel">
+        <div class="panel-head">
+            <h2>Imza Dogrulama</h2>
+            <span class="pill">SHA-256 + RSA</span>
+        </div>
+        <div class="verify-grid">
+            <form id="verifyReportForm" class="inline-form">
+                <input name="reportId" type="number" min="1" placeholder="Rapor ID" required>
+                <button type="submit">Rapor Imzasini Kontrol Et</button>
+            </form>
+            <form id="verifyPrescriptionForm" class="inline-form">
+                <input name="prescriptionId" type="number" min="1" placeholder="Recete ID" required>
+                <button type="submit">Recete Imzasini Kontrol Et</button>
+            </form>
+        </div>
+    </section>
+
+    <section class="panel log-panel">
+        <div class="panel-head">
+            <h2>Islem Gunlugu</h2>
+            <button type="button" class="ghost-button" id="clearLog">Temizle</button>
+        </div>
+        <div id="activityLog" class="activity-log"></div>
+    </section>
+</main>
+<script src="/app.js"></script>
+</body>
+</html>
